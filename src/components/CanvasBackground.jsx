@@ -1,136 +1,138 @@
 import { useEffect, useRef } from 'react'
 
-const tokens = [
-  "Java", "Spring", "REST", "React", "SQL", "JPA", "Docker", "Git",
-  "API", "JSON", "HTTP", "JWT", "MVC", "OOP", "JUnit", "Cloud"
-]
-
 export default function CanvasBackground() {
   const canvasRef = useRef(null)
-  const mouseRef = useRef({ x: window.innerWidth / 2, y: window.innerHeight / 2 })
+  const mouseRef = useRef({ x: -1000, y: -1000 })
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
 
+    let embers = []
     let nodes = []
-    let tokenStreams = []
     let animationId = null
 
     function resizeCanvas() {
-      canvas.width = window.innerWidth * window.devicePixelRatio
-      canvas.height = window.innerHeight * window.devicePixelRatio
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = window.innerWidth * dpr
+      canvas.height = window.innerHeight * dpr
       canvas.style.width = `${window.innerWidth}px`
       canvas.style.height = `${window.innerHeight}px`
-      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       buildScene()
     }
 
     function buildScene() {
       const width = window.innerWidth
       const height = window.innerHeight
-      const nodeCount = Math.min(90, Math.max(36, Math.floor(width / 18)))
-      const streamCount = Math.min(38, Math.max(18, Math.floor(width / 42)))
+      const isMobile = width < 640
+      const nodeCount = isMobile ? 16 : Math.min(55, Math.max(24, Math.floor(width / 28)))
+      const emberCount = isMobile ? 14 : Math.min(36, Math.max(16, Math.floor(width / 42)))
 
       nodes = Array.from({ length: nodeCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: (Math.random() - 0.5) * 0.35,
-        radius: Math.random() * 2 + 1
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        radius: Math.random() * 1.4 + 0.6
       }))
 
-      tokenStreams = Array.from({ length: streamCount }, () => ({
+      embers = Array.from({ length: emberCount }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        speed: Math.random() * 0.55 + 0.18,
-        token: tokens[Math.floor(Math.random() * tokens.length)],
-        alpha: Math.random() * 0.24 + 0.08
+        vy: -(Math.random() * 0.35 + 0.12),
+        vx: (Math.random() - 0.5) * 0.18,
+        radius: Math.random() * 1.8 + 0.6,
+        alpha: Math.random() * 0.45 + 0.12,
+        phase: Math.random() * Math.PI * 2
       }))
     }
 
-    function drawGrid(width, height, time) {
-      const spacing = 46
-      const offset = (time * 0.015) % spacing
-      ctx.strokeStyle = "rgba(0, 209, 255, 0.055)"
+    function drawSubtleGrid(width, height) {
+      const spacing = 72
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.018)'
       ctx.lineWidth = 1
-      for (let x = -spacing + offset; x < width + spacing; x += spacing) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke()
+      for (let x = 0; x < width; x += spacing) {
+        ctx.beginPath()
+        ctx.moveTo(x, 0)
+        ctx.lineTo(x, height)
+        ctx.stroke()
       }
-      for (let y = -spacing + offset; y < height + spacing; y += spacing) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke()
+      for (let y = 0; y < height; y += spacing) {
+        ctx.beginPath()
+        ctx.moveTo(0, y)
+        ctx.lineTo(width, y)
+        ctx.stroke()
       }
     }
 
     function drawNodes(width, height) {
-      nodes.forEach((node) => {
+      const mx = mouseRef.current.x
+      const my = mouseRef.current.y
+
+      for (let i = 0; i < nodes.length; i += 1) {
+        const node = nodes[i]
         node.x += node.vx
         node.y += node.vy
+
         if (node.x < -20) node.x = width + 20
         if (node.x > width + 20) node.x = -20
         if (node.y < -20) node.y = height + 20
         if (node.y > height + 20) node.y = -20
 
-        const mouseDistance = Math.hypot(mouseRef.current.x - node.x, mouseRef.current.y - node.y)
-        if (mouseDistance < 180) {
-          node.x += (mouseRef.current.x - node.x) * 0.002
-          node.y += (mouseRef.current.y - node.y) * 0.002
+        const mouseDist = Math.hypot(mx - node.x, my - node.y)
+        if (mouseDist < 190) {
+          node.x += (mx - node.x) * 0.0025
+          node.y += (my - node.y) * 0.0025
         }
 
         ctx.beginPath()
         ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2)
-        ctx.fillStyle = "rgba(0, 209, 255, 0.42)"
+        ctx.fillStyle = mouseDist < 190
+          ? 'rgba(239, 45, 52, 0.55)'
+          : 'rgba(217, 35, 41, 0.22)'
         ctx.fill()
-      })
+      }
 
       for (let i = 0; i < nodes.length; i += 1) {
         for (let j = i + 1; j < nodes.length; j += 1) {
-          const distance = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y)
-          if (distance < 110) {
+          const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y)
+          if (dist < 130) {
             ctx.beginPath()
             ctx.moveTo(nodes[i].x, nodes[i].y)
             ctx.lineTo(nodes[j].x, nodes[j].y)
-            ctx.strokeStyle = `rgba(0, 209, 255, ${0.12 * (1 - distance / 110)})`
+            ctx.strokeStyle = `rgba(217, 35, 41, ${0.1 * (1 - dist / 130)})`
+            ctx.lineWidth = 0.8
             ctx.stroke()
           }
         }
       }
     }
 
-    function drawTokenStreams(width, height) {
-      ctx.font = "12px Courier New, monospace"
-      tokenStreams.forEach((stream) => {
-        stream.y += stream.speed
-        if (stream.y > height + 30) {
-          stream.y = -30
-          stream.x = Math.random() * width
-          stream.token = tokens[Math.floor(Math.random() * tokens.length)]
-          stream.alpha = Math.random() * 0.24 + 0.08
+    function drawEmbers(width, height, time) {
+      embers.forEach((ember) => {
+        ember.y += ember.vy
+        ember.x += ember.vx + Math.sin(time * 0.001 + ember.phase) * 0.12
+        if (ember.y < -16) {
+          ember.y = height + 16
+          ember.x = Math.random() * width
         }
-        ctx.fillStyle = `rgba(255, 255, 255, ${stream.alpha})`
-        ctx.fillText(`{ ${stream.token} }`, stream.x, stream.y)
+        const twinkle = 0.65 + 0.35 * Math.sin(time * 0.003 + ember.phase)
+        ctx.beginPath()
+        ctx.arc(ember.x, ember.y, ember.radius, 0, Math.PI * 2)
+        ctx.fillStyle = `rgba(242, 44, 51, ${ember.alpha * twinkle})`
+        ctx.fill()
       })
-    }
-
-    function drawScanLine(width, height, time) {
-      const y = (time * 0.045) % height
-      const gradient = ctx.createLinearGradient(0, y - 40, 0, y + 40)
-      gradient.addColorStop(0, "rgba(0, 209, 255, 0)")
-      gradient.addColorStop(0.5, "rgba(0, 209, 255, 0.08)")
-      gradient.addColorStop(1, "rgba(0, 209, 255, 0)")
-      ctx.fillStyle = gradient
-      ctx.fillRect(0, y - 40, width, 80)
     }
 
     function animate(time) {
       const width = window.innerWidth
       const height = window.innerHeight
       ctx.clearRect(0, 0, width, height)
-      drawGrid(width, height, time)
-      drawTokenStreams(width, height)
+      drawSubtleGrid(width, height)
       drawNodes(width, height)
-      drawScanLine(width, height, time)
+      drawEmbers(width, height, time)
       animationId = requestAnimationFrame(animate)
     }
 

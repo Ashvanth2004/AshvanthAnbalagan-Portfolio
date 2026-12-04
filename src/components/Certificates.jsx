@@ -1,57 +1,109 @@
+import { useState } from 'react'
 import useScrollReveal from '../hooks/useScrollReveal'
 
 const certificates = [
-  ['Full Stack Web Development', '8Queens'],
-  ['AI for Beginners', 'HP LIFE'],
-  ['Digital Marketing', 'HP LIFE'],
-  ['Google Cloud', 'Cloud Fundamentals'],
+  ['Full Stack Web Development', '8Queens Software'],
+  ['Microsoft Security Operations Analyst', 'Microsoft'],
+  ['Walmart USA Advanced Software Engineering', 'Job Simulation'],
+  ['Scaling Cloud Native Applications with KEDA', 'Cloud Native'],
+  ['AI Fundamentals of AI ASCEND', 'AI ASCEND'],
+  ['Introduction to Cybersecurity', 'Cisco'],
+  ['Frontend Developer (React)', 'HackerRank'],
+  ['Java Programming', 'Certificate'],
+  ['SQL (Basic)', 'HackerRank'],
+  ['Python (Basic)', 'HackerRank'],
+  ['Google Cloud Fundamentals', 'Google Cloud'],
   ['Data Science', 'Infosys Springboard'],
-  ['Microsoft Learn Achievements', 'Microsoft'],
-  ['AcquiringDatafutureSkill', 'FutureSkill'],
-  ['Ashvanth A S1 (P)', 'Certificate'],
-  ['Linux', 'Certificate'],
-  ['Certificate', 'be0dfee2-2417-45c1-a4ea-71ccbc3a80a'],
+  ['Machine Learning', 'Thirumoolar IT Solutions'],
   ['Cybersecurity Essentials', 'Cisco'],
-  ['Python Essentials', 'Cisco'],
+  ['Python Essentials 1', 'Cisco'],
+  ['JavaScript Essentials 1', 'Cisco'],
+  ['AI for Beginners', 'HP LIFE'],
   ['Data Analysis with Python', 'Cognitive Class'],
-  ['TruBot Designer', 'Datamatics'],
-  ['Forage', 'Certificate'],
-  ['Frontend Developer (React)', 'Certificate'],
+  ['IBM Python 101', 'IBM Career Education'],
+  ['TruBot 4.0 Designer', 'Datamatics'],
   ['Google Analytics', 'Google'],
-  ['SQL Basic', 'HackerRank'],
-  ['HP Life Certificate', 'HP LIFE'],
-  ['Python Basic', 'HackerRank'],
-  ['HTML', 'Certificate'],
-  ['HubSpot SMM2', 'HubSpot'],
-  ['IBM CE CEPYT1IN', 'IBM Career Education Program'],
-  ['Introduction to Data Science', 'Certificate'],
+  ['Microsoft Learn Achievements', 'Microsoft'],
+  ['Digital Marketing', 'HP LIFE'],
+  ['Linux Fundamentals', 'Certificate'],
   ['Introduction to Modern AI', 'Certificate'],
+  ['Introduction to Data Science', 'Certificate'],
   ['Introduction to IoT', 'Certificate'],
-  ['Introduction to Big Data with Hadoop', 'Certificate'],
-  ['Java', 'Certificate'],
-  ['JavaScript Essentials 1', 'Certificate'],
-  ['TCS iON', 'Certificate'],
-  ['Machine Learning', 'Tirumolar IT Solutions']
+  ['Big Data with Hadoop', 'Certificate'],
+  ['HubSpot Social Media', 'HubSpot'],
+  ['FutureSkills Data Acquisition', 'FutureSkills'],
+  ['HTML5 Mastery', 'Certificate'],
+  ['TCS iON Career Edge', 'TCS iON'],
+  ['Forage Job Simulation', 'Forage'],
+  ['HP LIFE Credential', 'HP LIFE'],
+  ['Ashvanth A S1 (P)', 'Verified'],
+  ['Cloud & Core Systems', 'Verified']
 ]
 
 export default function Certificates() {
   const [ref, isVisible] = useScrollReveal(0.1)
+  const [expanded, setExpanded] = useState(false)
+
+  const rowOne = certificates.slice(0, 16)
+  const rowTwo = certificates.slice(16)
 
   return (
-    <section id="certificates" ref={ref}>
-      <div className={`section-label reveal ${isVisible ? 'visible' : ''} delay-1`}>07 - Credentials</div>
-      <h2 className={`reveal ${isVisible ? 'visible' : ''} delay-2`}>Certificates</h2>
-      <div className="certificate-grid">
-        {certificates.map(([title, issuer], i) => (
-          <article
-            className={`certificate reveal-scale ${isVisible ? 'visible' : ''} delay-${Math.min((i % 5) + 1, 5)}`}
-            key={title + issuer}
-          >
-            <h3>{title}</h3>
-            <p>{issuer}</p>
-          </article>
-        ))}
+    <section id="certificates" className="certs-section" ref={ref}>
+      <div className={`certs-header reveal ${isVisible ? 'visible' : ''}`}>
+        <div className="certs-title-wrap">
+          <span className="certs-kicker">VERIFIED CREDENTIALS</span>
+          <h2>CERTIFICATES &amp; ACHIEVEMENTS</h2>
+        </div>
+
+        <button
+          type="button"
+          className="view-all-btn"
+          onClick={() => setExpanded((prev) => !prev)}
+        >
+          <span>{expanded ? 'COLLAPSE MARQUEE' : `VIEW ALL (${certificates.length})`}</span>
+          <span className="btn-arrow-slide">&rarr;</span>
+        </button>
       </div>
+
+      {!expanded ? (
+        <div className={`certs-marquee-wrap reveal ${isVisible ? 'visible' : ''}`}>
+          <div className="marquee-track track-left">
+            {[...rowOne, ...rowOne].map(([title, issuer], idx) => (
+              <div className="cert-pill" key={`r1-${idx}-${title}`}>
+                <span className="cert-dot" aria-hidden="true" />
+                <strong>{title}</strong>
+                <span className="cert-issuer">{issuer}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="marquee-track track-right">
+            {[...rowTwo, ...rowTwo].map(([title, issuer], idx) => (
+              <div className="cert-pill" key={`r2-${idx}-${title}`}>
+                <span className="cert-dot" aria-hidden="true" />
+                <strong>{title}</strong>
+                <span className="cert-issuer">{issuer}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="certs-expanded-grid">
+          {certificates.map(([title, issuer], i) => (
+            <article
+              key={`${title}-${i}`}
+              className="cert-card-item"
+              style={{ animationDelay: `${Math.min(i * 0.025, 0.45)}s` }}
+            >
+              <span className="cert-num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{issuer}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
